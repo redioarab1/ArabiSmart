@@ -44,8 +44,8 @@ export function getSessionCookieOptions(
     httpOnly: true,
     path: "/",
     // SameSite=lax: يمنع CSRF مع السماح بالتنقل الطبيعي من روابط خارجية
-    // نستخدم none فقط على HTTP للتطوير المحلي
-    sameSite: isSecure ? "lax" : "none",
+    // ملاحظة: SameSite=none بدون Secure يرفضه المتصفح، لذلك نستخدم lax دائمًا
+    sameSite: "lax",
     secure: isSecure,
   };
 }

@@ -1,5 +1,5 @@
 // Service Worker لـ ArabiSmart News PWA
-const CACHE_NAME = 'arabismart-news-v1';
+const CACHE_NAME = 'arabismart-news-v2';
 const urlsToCache = [
   '/',
   '/index.html',
@@ -39,6 +39,18 @@ self.addEventListener('activate', (event) => {
 
 // استراتيجية Cache First مع Network Fallback
 self.addEventListener('fetch', (event) => {
+  const requestUrl = new URL(event.request.url);
+
+  // لا نتدخل في طلبات الـ API (بيانات الجلسة والمفضلة يجب أن تكون طازجة)
+  // ولا في الطلبات غير GET أو الطلبات الخارجية
+  if (
+    event.request.method !== 'GET' ||
+    requestUrl.origin !== self.location.origin ||
+    requestUrl.pathname.startsWith('/api/')
+  ) {
+    return;
+  }
+
   event.respondWith(
     caches.match(event.request)
       .then((response) => {
