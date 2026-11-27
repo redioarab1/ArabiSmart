@@ -1,0 +1,20 @@
+name: apply-login-fix
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply login fixes
+        run: node fixes/apply-login-fix.mjs
+      - name: Commit and push
+        run: |
+          git config user.name "ArabiSmart Dev"
+          git config user.email "dev@arabismart.local"
+          git rm -q fixes/apply-login-fix.mjs .github/workflows/apply-login-fix.yml
+          git add server/routers.ts server/_core/index.ts
+          git commit -m "Login: allow every local account, no-store for tRPC responses"
+          git push
