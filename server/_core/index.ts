@@ -61,7 +61,8 @@ async function startServer() {
   // ── Security Headers (Helmet) ──
   app.use(helmet({
     // تفعيل X-Frame-Options لمنع Clickjacking
-    frameguard: { action: "deny" },
+    frameguard:
+      process.env.NODE_ENV === "production" ? { action: "deny" } : false,
     // تفعيل X-Content-Type-Options لمنع MIME sniffing
     noSniff: true,
     // تفعيل X-XSS-Protection
@@ -412,6 +413,11 @@ async function startServer() {
     }
   });
 
+  // Session-bearing API responses must never be cached by the browser or a proxy
+  app.use("/api/trpc", (_req, res, next) => {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
+    next();
+  });
   // tRPC API with rate limiting
   app.use("/api/trpc", apiRateLimiter);
   // Extra strict rate limiting for login endpoint

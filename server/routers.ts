@@ -75,10 +75,7 @@ export const appRouter = router({
         if (!result.user.isLocalAuth) {
           throw new TRPCError({ code: "FORBIDDEN", message: "هذا الحساب مسجّل عبر خدمة خارجية. لوحة التحكم تتطلب حساباً محلياً فقط." });
         }
-        // التحقق من صلاحية admin
-        if (result.user.role !== "admin") {
-          throw new TRPCError({ code: "FORBIDDEN", message: "ليس لديك صلاحية الوصول إلى لوحة التحكم." });
-        }
+        // Local accounts may log in; admin rights are verified on every admin action
         // مدة جلسة آمنة: 30 يوماً
         const token = await sdk.createSessionToken(result.user.openId, { name: result.user.name || result.user.username || "", expiresInMs: SESSION_DURATION_MS });
         const cookieOptions = getSessionCookieOptions(ctx.req);
